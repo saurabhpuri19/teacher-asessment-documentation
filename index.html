@@ -1,309 +1,778 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Needs Assessment — The Lighthouse</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
-    <style>  :root {    --teal: #1A7A7A;    --teal-light: #e8f4f4;    --teal-mid: #2a9494;    --gold: #C9A84C;    --text: #2c3e3e;    --muted: #6b8080;    --bg: #f7fafa;    --border: #d0e4e4;    --error: #c0392b;  }  * { box-sizing: border-box; margin: 0; padding: 0; }  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
-         /* Header */  .header {    background: linear-gradient(135deg, #0d5c5c 0%, #1A7A7A 50%, #2a9494 100%);    padding: 48px 24px 40px; text-align: center; position: relative; overflow: hidden;  }  .header::before { content:''; position:absolute; top:-60px; right:-60px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,0.05); }  .header::after  { content:''; position:absolute; bottom:-80px; left:-40px; width:300px; height:300px; border-radius:50%; background:rgba(201,168,76,0.08); }  .header-badge {    display:inline-block; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.4);    color:#e8d08a; font-size:11px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase;    padding:6px 18px; border-radius:20px; margin-bottom:20px;  }  .header h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(26px,5vw,40px); font-weight:600; color:white; line-height:1.2; margin-bottom:12px; position:relative; z-index:1; }  .header p  { font-size:14px; color:rgba(255,255,255,0.75); max-width:520px; margin:0 auto; line-height:1.6; position:relative; z-index:1; }
-         /* Progress */  .progress-wrap { background:white; border-bottom:1px solid var(--border); padding:14px 24px; position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:14px; }  .progress-label { font-size:12px; color:var(--muted); white-space:nowrap; min-width:90px; }  .progress-bar   { flex:1; height:4px; background:var(--border); border-radius:4px; overflow:hidden; }  .progress-fill  { height:100%; background:linear-gradient(90deg,var(--teal),var(--teal-mid)); border-radius:4px; transition:width 0.5s ease; width:0%; }  .progress-pct   { font-size:12px; font-weight:500; color:var(--teal); min-width:36px; text-align:right; }
-         /* Container */  .container { max-width:720px; margin:0 auto; padding:32px 20px 80px; }
-         /* Intro */  .intro-card { background:white; border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:10px; padding:24px 28px; margin-bottom:32px; font-size:14px; line-height:1.7; color:var(--muted); }  .intro-card strong { color:var(--text); }
-         /* Section header */  .section-header { display:flex; align-items:center; gap:14px; margin:40px 0 20px; }  .section-num    { background:var(--teal); color:white; font-size:12px; font-weight:500; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }  .section-title  { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--teal); }  .section-note   { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:20px; padding-left:46px; line-height:1.5; }
-         /* Q card */  .q-card { background:white; border:1px solid var(--border); border-radius:10px; padding:22px 24px; margin-bottom:16px; transition:border-color 0.2s, box-shadow 0.2s; }  .q-card:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(26,122,122,0.08); }  .q-card.error { border-color:var(--error); }  .q-label { font-size:14px; font-weight:500; color:var(--text); margin-bottom:6px; line-height:1.5; }  .q-num   { color:var(--teal); font-weight:500; margin-right:4px; }  .q-note  { font-size:12px; color:var(--muted); font-style:italic; margin-bottom:14px; line-height:1.5; }  .required-star { color:var(--error); margin-left:2px; }  .error-msg { font-size:12px; color:var(--error); margin-top:6px; display:none; }  .q-card.error .error-msg { display:block; }
-         /* Inputs */  textarea, input[type="text"], input[type="email"] {    width:100%; border:1px solid var(--border); border-radius:7px; padding:12px 14px;    font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text); background:var(--bg);    resize:vertical; transition:border-color 0.2s; outline:none;  }  textarea:focus, input[type="text"]:focus, input[type="email"]:focus { border-color:var(--teal); background:white; }  textarea { min-height:100px; }
-         /* Info grid */  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }  .info-field.full-width { grid-column:1 / -1; }  @media(max-width:520px) { .info-grid { grid-template-columns:1fr; } .info-field.full-width { grid-column:unset; } }  .info-field label { display:block; font-size:12px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; }
-         /* Email field highlight */  .email-field-wrap input { border-color:var(--teal); background:var(--teal-light); }  .email-field-wrap input:focus { background:white; }  .email-field-wrap .email-hint { font-size:11px; color:var(--muted); margin-top:5px; font-style:italic; }
-         /* Checkboxes */  .checkbox-list { display:flex; flex-direction:column; gap:8px; }  .checkbox-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; cursor:pointer; transition:background 0.15s, border-color 0.15s; }  .checkbox-item:hover { background:var(--teal-light); border-color:var(--teal); }  .checkbox-item input[type="checkbox"] { margin-top:2px; width:16px; height:16px; accent-color:var(--teal); flex-shrink:0; cursor:pointer; }  .checkbox-item.checked { background:var(--teal-light); border-color:var(--teal); }  .checkbox-item span { font-size:13.5px; line-height:1.4; }
-         /* Radios */  .radio-list { display:flex; flex-direction:column; gap:8px; }  .radio-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; cursor:pointer; transition:background 0.15s, border-color 0.15s; }  .radio-item:hover { background:var(--teal-light); border-color:var(--teal); }  .radio-item input[type="radio"] { margin-top:2px; width:16px; height:16px; accent-color:var(--teal); flex-shrink:0; cursor:pointer; }  .radio-item.checked { background:var(--teal-light); border-color:var(--teal); }  .radio-item span { font-size:13.5px; line-height:1.4; }
-         /* Rating */  .rating-wrap { margin-top:4px; }  .rating-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:8px; }  .rating-scale  { display:flex; gap:6px; justify-content:space-between; }  .rating-btn {    flex:1; height:40px; border:1px solid var(--border); border-radius:6px; background:white;    font-size:13px; font-family:'DM Sans',sans-serif; color:var(--muted); cursor:pointer; transition:all 0.15s;  }  .rating-btn:hover    { border-color:var(--teal); color:var(--teal); background:var(--teal-light); }  .rating-btn.selected { background:var(--teal); color:white; border-color:var(--teal); font-weight:500; }
-         /* Submit */  .submit-section { margin-top:48px; text-align:center; }  .submit-btn {    background:linear-gradient(135deg,var(--teal),var(--teal-mid)); color:white; border:none;    padding:16px 56px; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:15px;    font-weight:500; cursor:pointer; letter-spacing:0.5px;    transition:transform 0.2s, box-shadow 0.2s, opacity 0.2s;    box-shadow:0 4px 20px rgba(26,122,122,0.3);    display:inline-flex; align-items:center; gap:10px;  }  .submit-btn:hover    { transform:translateY(-2px); box-shadow:0 8px 28px rgba(26,122,122,0.4); }  .submit-btn:active   { transform:translateY(0); }  .submit-btn:disabled { opacity:0.7; cursor:not-allowed; transform:none; }  .submit-note { font-size:12px; color:var(--muted); margin-top:12px; }
-         /* Spinner */  .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,0.4); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }  @keyframes spin { to { transform:rotate(360deg); } }
-         /* Toast */  .toast {    position:fixed; bottom:32px; left:50%;    transform:translateX(-50%) translateY(80px);    color:white; padding:14px 24px; border-radius:10px; font-size:14px;    display:flex; align-items:center; gap:10px;    box-shadow:0 8px 32px rgba(0,0,0,0.2);    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;    opacity:0; z-index:999; white-space:nowrap;  }  .toast.show          { transform:translateX(-50%) translateY(0); opacity:1; }  .toast.success       { background:var(--teal); }  .toast.error-toast   { background:var(--error); }  .toast-icon          { font-size:18px; }
-         /* Success screen */  .success-screen { display:none; text-align:center; padding:60px 24px; }  .success-icon   { width:72px; height:72px; background:var(--teal-light); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 24px; font-size:32px; }  .success-screen h2 { font-family:'Cormorant Garamond',serif; font-size:28px; color:var(--teal); margin-bottom:12px; }  .success-screen p  { font-size:14px; color:var(--muted); line-height:1.7; max-width:420px; margin:0 auto; }
-         .divider { height:1px; background:var(--border); margin:32px 0; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher Needs Assessment — The Lighthouse</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1A7A7A;
+    --teal-light: #e8f4f4;
+    --teal-mid: #2a9494;
+    --gold: #C9A84C;
+    --text: #2c3e3e;
+    --muted: #6b8080;
+    --bg: #f7fafa;
+    --border: #d0e4e4;
+    --error: #c0392b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Header */
+  .header {
+    background: linear-gradient(135deg, #0d5c5c 0%, #1A7A7A 50%, #2a9494 100%);
+    padding: 48px 24px 40px; text-align: center; position: relative; overflow: hidden;
+  }
+  .header::before { content:''; position:absolute; top:-60px; right:-60px; width:240px; height:240px; border-radius:50%; background:rgba(255,255,255,0.05); }
+  .header::after  { content:''; position:absolute; bottom:-80px; left:-40px; width:300px; height:300px; border-radius:50%; background:rgba(201,168,76,0.08); }
+  .header-badge {
+    display:inline-block; background:rgba(201,168,76,0.2); border:1px solid rgba(201,168,76,0.4);
+    color:#e8d08a; font-size:11px; font-weight:500; letter-spacing:2.5px; text-transform:uppercase;
+    padding:6px 18px; border-radius:20px; margin-bottom:20px;
+  }
+  .header h1 { font-family:'Cormorant Garamond',serif; font-size:clamp(26px,5vw,40px); font-weight:600; color:white; line-height:1.2; margin-bottom:12px; position:relative; z-index:1; }
+  .header p  { font-size:14px; color:rgba(255,255,255,0.75); max-width:520px; margin:0 auto; line-height:1.6; position:relative; z-index:1; }
+
+  /* Progress */
+  .progress-wrap { background:white; border-bottom:1px solid var(--border); padding:14px 24px; position:sticky; top:0; z-index:100; display:flex; align-items:center; gap:14px; }
+  .progress-label { font-size:12px; color:var(--muted); white-space:nowrap; min-width:90px; }
+  .progress-bar   { flex:1; height:4px; background:var(--border); border-radius:4px; overflow:hidden; }
+  .progress-fill  { height:100%; background:linear-gradient(90deg,var(--teal),var(--teal-mid)); border-radius:4px; transition:width 0.5s ease; width:0%; }
+  .progress-pct   { font-size:12px; font-weight:500; color:var(--teal); min-width:36px; text-align:right; }
+
+  /* Container */
+  .container { max-width:720px; margin:0 auto; padding:32px 20px 80px; }
+
+  /* Intro */
+  .intro-card { background:white; border:1px solid var(--border); border-left:4px solid var(--gold); border-radius:10px; padding:24px 28px; margin-bottom:32px; font-size:14px; line-height:1.7; color:var(--muted); }
+  .intro-card strong { color:var(--text); }
+
+  /* Section header */
+  .section-header { display:flex; align-items:center; gap:14px; margin:40px 0 20px; }
+  .section-num    { background:var(--teal); color:white; font-size:12px; font-weight:500; width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .section-title  { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; color:var(--teal); }
+  .section-note   { font-size:13px; color:var(--muted); font-style:italic; margin-bottom:20px; padding-left:46px; line-height:1.5; }
+
+  /* Q card */
+  .q-card { background:white; border:1px solid var(--border); border-radius:10px; padding:22px 24px; margin-bottom:16px; transition:border-color 0.2s, box-shadow 0.2s; }
+  .q-card:focus-within { border-color:var(--teal); box-shadow:0 0 0 3px rgba(26,122,122,0.08); }
+  .q-card.error { border-color:var(--error); }
+  .q-label { font-size:14px; font-weight:500; color:var(--text); margin-bottom:6px; line-height:1.5; }
+  .q-num   { color:var(--teal); font-weight:500; margin-right:4px; }
+  .q-note  { font-size:12px; color:var(--muted); font-style:italic; margin-bottom:14px; line-height:1.5; }
+  .required-star { color:var(--error); margin-left:2px; }
+  .error-msg { font-size:12px; color:var(--error); margin-top:6px; display:none; }
+  .q-card.error .error-msg { display:block; }
+
+  /* Inputs */
+  textarea, input[type="text"], input[type="email"] {
+    width:100%; border:1px solid var(--border); border-radius:7px; padding:12px 14px;
+    font-family:'DM Sans',sans-serif; font-size:14px; color:var(--text); background:var(--bg);
+    resize:vertical; transition:border-color 0.2s; outline:none;
+  }
+  textarea:focus, input[type="text"]:focus, input[type="email"]:focus { border-color:var(--teal); background:white; }
+  textarea { min-height:100px; }
+
+  /* Info grid */
+  .info-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:16px; }
+  .info-field.full-width { grid-column:1 / -1; }
+  @media(max-width:520px) { .info-grid { grid-template-columns:1fr; } .info-field.full-width { grid-column:unset; } }
+  .info-field label { display:block; font-size:12px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; }
+
+  /* Email field highlight */
+  .email-field-wrap input { border-color:var(--teal); background:var(--teal-light); }
+  .email-field-wrap input:focus { background:white; }
+  .email-field-wrap .email-hint { font-size:11px; color:var(--muted); margin-top:5px; font-style:italic; }
+
+  /* Checkboxes */
+  .checkbox-list { display:flex; flex-direction:column; gap:8px; }
+  .checkbox-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; cursor:pointer; transition:background 0.15s, border-color 0.15s; }
+  .checkbox-item:hover { background:var(--teal-light); border-color:var(--teal); }
+  .checkbox-item input[type="checkbox"] { margin-top:2px; width:16px; height:16px; accent-color:var(--teal); flex-shrink:0; cursor:pointer; }
+  .checkbox-item.checked { background:var(--teal-light); border-color:var(--teal); }
+  .checkbox-item span { font-size:13.5px; line-height:1.4; }
+
+  /* Radios */
+  .radio-list { display:flex; flex-direction:column; gap:8px; }
+  .radio-item { display:flex; align-items:flex-start; gap:10px; padding:10px 12px; border:1px solid var(--border); border-radius:7px; cursor:pointer; transition:background 0.15s, border-color 0.15s; }
+  .radio-item:hover { background:var(--teal-light); border-color:var(--teal); }
+  .radio-item input[type="radio"] { margin-top:2px; width:16px; height:16px; accent-color:var(--teal); flex-shrink:0; cursor:pointer; }
+  .radio-item.checked { background:var(--teal-light); border-color:var(--teal); }
+  .radio-item span { font-size:13.5px; line-height:1.4; }
+
+  /* Rating */
+  .rating-wrap { margin-top:4px; }
+  .rating-labels { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:8px; }
+  .rating-scale  { display:flex; gap:6px; justify-content:space-between; }
+  .rating-btn {
+    flex:1; height:40px; border:1px solid var(--border); border-radius:6px; background:white;
+    font-size:13px; font-family:'DM Sans',sans-serif; color:var(--muted); cursor:pointer; transition:all 0.15s;
+  }
+  .rating-btn:hover    { border-color:var(--teal); color:var(--teal); background:var(--teal-light); }
+  .rating-btn.selected { background:var(--teal); color:white; border-color:var(--teal); font-weight:500; }
+
+  /* Submit */
+  .submit-section { margin-top:48px; text-align:center; }
+  .submit-btn {
+    background:linear-gradient(135deg,var(--teal),var(--teal-mid)); color:white; border:none;
+    padding:16px 56px; border-radius:50px; font-family:'DM Sans',sans-serif; font-size:15px;
+    font-weight:500; cursor:pointer; letter-spacing:0.5px;
+    transition:transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    box-shadow:0 4px 20px rgba(26,122,122,0.3);
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .submit-btn:hover    { transform:translateY(-2px); box-shadow:0 8px 28px rgba(26,122,122,0.4); }
+  .submit-btn:active   { transform:translateY(0); }
+  .submit-btn:disabled { opacity:0.7; cursor:not-allowed; transform:none; }
+  .submit-note { font-size:12px; color:var(--muted); margin-top:12px; }
+
+  /* Spinner */
+  .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,0.4); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* Toast */
+  .toast {
+    position:fixed; bottom:32px; left:50%;
+    transform:translateX(-50%) translateY(80px);
+    color:white; padding:14px 24px; border-radius:10px; font-size:14px;
+    display:flex; align-items:center; gap:10px;
+    box-shadow:0 8px 32px rgba(0,0,0,0.2);
+    transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s;
+    opacity:0; z-index:999; white-space:nowrap;
+  }
+  .toast.show          { transform:translateX(-50%) translateY(0); opacity:1; }
+  .toast.success       { background:var(--teal); }
+  .toast.error-toast   { background:var(--error); }
+  .toast-icon          { font-size:18px; }
+
+  /* Success screen */
+  .success-screen { display:none; text-align:center; padding:60px 24px; }
+  .success-icon   { width:72px; height:72px; background:var(--teal-light); border-radius:50%; display:flex; align-items:center; justify-content:center; margin:0 auto 24px; font-size:32px; }
+  .success-screen h2 { font-family:'Cormorant Garamond',serif; font-size:28px; color:var(--teal); margin-bottom:12px; }
+  .success-screen p  { font-size:14px; color:var(--muted); line-height:1.7; max-width:420px; margin:0 auto; }
+
+  .divider { height:1px; background:var(--border); margin:32px 0; }
+</style>
 </head>
 <body>
+
 <div class="header">
-    <div class="header-badge">The Lighthouse by Sahibaa</div>
-    <h1>Teacher Needs Assessment</h1>
-    <p>Student Wellbeing &amp; Mental Health Program — School Discovery Phase</p>
+  <div class="header-badge">The Lighthouse by Sahibaa</div>
+  <h1>Teacher Needs Assessment</h1>
+  <p>Student Wellbeing &amp; Mental Health Program — School Discovery Phase</p>
 </div>
+
 <div class="progress-wrap">
-    <span class="progress-label" id="progressLabel">Section 1 of 8</span>
-    <div class="progress-bar">
-        <div class="progress-fill" id="progressFill"></div>
-    </div>
-    <span class="progress-pct" id="progressPct">0%</span>
+  <span class="progress-label" id="progressLabel">Section 1 of 8</span>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pct" id="progressPct">0%</span>
 </div>
+
 <div class="container">
-    <div class="intro-card">    <strong>Dear Teacher,</strong><br><br>    Thank you for taking the time to fill out this questionnaire. Your insights are invaluable in helping us design meaningful, targeted mental health and wellbeing sessions for your students.<br><br>    This survey covers 8 areas: classroom observations, emotional and social challenges, academic pressure, peer dynamics, family factors, teacher support needs, program preferences, and open reflections. <em>Your responses will be sent directly to Sahibaa and kept strictly confidential.</em>  </div>
-    <form id="mainForm" novalidate>
-        <!-- ── TEACHER INFO ─────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">i</div>
-            <div class="section-title">Teacher Information</div>
-        </div>
-        <div class="info-grid">
-            <div class="info-field">        <label>Full Name <span class="required-star">*</span></label>        <input type="text" id="teacherName" placeholder="Your name" required>      </div>
-            <div class="info-field">        <label>Grade &amp; Subject Taught <span class="required-star">*</span></label>        <input type="text" id="gradeSubject" placeholder="e.g. Grade 7 — English" required>      </div>
-            <div class="info-field">        <label>Years of Experience</label>        <input type="text" id="experience" placeholder="e.g. 5 years">      </div>
-            <div class="info-field">        <label>Date</label>        <input type="text" id="dateField" placeholder="DD / MM / YYYY">      </div>
-            <!-- NEW EMAIL FIELD -->
-            <div class="info-field full-width email-field-wrap">
-                <label>Your Email Address <span class="required-star">*</span></label>        <input type="email" id="teacherEmail" placeholder="your.email@school.com" required>
-                <p class="email-hint">Used only to confirm receipt — your response goes directly to Sahibaa.</p>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 1 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">1</div>
-            <div class="section-title">Classroom Observations &amp; Student Behaviour</div>
-        </div>
-        <p class="section-note">Helps us understand the most visible patterns you observe day-to-day in your classroom.</p>
-        <div class="q-card" id="card-q1">
-            <div class="q-label"><span class="q-num">Q1.</span> Which behaviours do you observe most frequently? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q1">        <label class="checkbox-item"><input type="checkbox" name="q1" value="Withdrawal / social isolation"><span>Withdrawal / social isolation</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Anxiety or nervousness (e.g. before exams, presentations)"><span>Anxiety or nervousness (e.g. before exams, presentations)</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Aggression or frequent conflicts with peers"><span>Aggression or frequent conflicts with peers</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Difficulty concentrating or staying focused"><span>Difficulty concentrating or staying focused</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Disruptive or attention-seeking behaviour"><span>Disruptive or attention-seeking behaviour</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Excessive use of phones or digital distraction"><span>Excessive use of phones or digital distraction</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Passive non-participation (present but disengaged)"><span>Passive non-participation (present but disengaged)</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Crying or visible emotional distress"><span>Crying or visible emotional distress</span></label>        <label class="checkbox-item"><input type="checkbox" name="q1" value="Over-dependence on teacher approval"><span>Over-dependence on teacher approval</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q2.</span> Describe a specific situation or pattern of behaviour that concerned you recently.</div>
-            <div class="q-note">You don't need to share names. Focus on the type of behaviour and its impact.</div>
-            <textarea id="q2" placeholder="Share your observations here..."></textarea>
-        </div>
-        <div class="q-card" id="card-q3">
-            <div class="q-label"><span class="q-num">Q3.</span> Which group of students tends to struggle the most? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q3">        <label class="checkbox-item"><input type="checkbox" name="q3" value="Academically high-achieving but emotionally stressed"><span>Academically high-achieving but emotionally stressed</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="Low-performing students who have withdrawn"><span>Low-performing students who have withdrawn</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="Socially isolated students with few friendships"><span>Socially isolated students with few friendships</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students with difficult home situations"><span>Students with difficult home situations</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students who are new to the school or class"><span>Students who are new to the school or class</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students who are overly dependent on peer approval"><span>Students who are overly dependent on peer approval</span></label>        <label class="checkbox-item"><input type="checkbox" name="q3" value="No specific group — it is spread across the class"><span>No specific group — it is spread across the class</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q4.</span> How emotionally settled does your class feel on a typical school day?</div>
-            <div class="q-note">1 = Very unsettled / distressed &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Calm and focused</div>
-            <div class="rating-wrap">
-                <div class="rating-labels"><span>Very unsettled</span><span>Very calm</span></div>
-                <div class="rating-scale" id="q4"></div>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 2 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">2</div>
-            <div class="section-title">Emotional &amp; Social Challenges</div>
-        </div>
-        <p class="section-note">Explores the emotional and social difficulties that most affect your students' wellbeing and performance.</p>
-        <div class="q-card" id="card-q5">
-            <div class="q-label"><span class="q-num">Q5.</span> Which emotional challenges do you observe most frequently? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q5">        <label class="checkbox-item"><input type="checkbox" name="q5" value="Low self-esteem or poor self-image"><span>Low self-esteem or poor self-image</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Lack of confidence in speaking up or participating"><span>Lack of confidence in speaking up or participating</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Fear of failure or making mistakes"><span>Fear of failure or making mistakes</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Difficulty managing anger or frustration"><span>Difficulty managing anger or frustration</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Sadness, mood swings, or signs of depression"><span>Sadness, mood swings, or signs of depression</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Persistent worry or anxiety"><span>Persistent worry or anxiety</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Feeling misunderstood or unseen"><span>Feeling misunderstood or unseen</span></label>        <label class="checkbox-item"><input type="checkbox" name="q5" value="Inability to ask for help"><span>Inability to ask for help</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card" id="card-q6">
-            <div class="q-label"><span class="q-num">Q6.</span> Which social challenges are most common in your class? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q6">        <label class="checkbox-item"><input type="checkbox" name="q6" value="Exclusion or bullying (physical or verbal)"><span>Exclusion or bullying (physical or verbal)</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Cyberbullying or online conflicts spilling into school"><span>Cyberbullying or online conflicts spilling into school</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Friendship breakdowns or social drama"><span>Friendship breakdowns or social drama</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Unhealthy competition between students"><span>Unhealthy competition between students</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Gender-based conflicts or dynamics"><span>Gender-based conflicts or dynamics</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Students who are unable to work in groups"><span>Students who are unable to work in groups</span></label>        <label class="checkbox-item"><input type="checkbox" name="q6" value="Cliques that isolate other students"><span>Cliques that isolate other students</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q7.</span> What is the single biggest emotional or social challenge your students face?</div>
-            <div class="q-note">Please describe in your own words.</div>
-            <textarea id="q7" placeholder="In your experience..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q8.</span> How often do emotional or social issues disrupt learning?</div>
-            <div class="q-note">1 = Rarely &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Almost every class</div>
-            <div class="rating-wrap">
-                <div class="rating-labels"><span>Rarely</span><span>Almost every class</span></div>
-                <div class="rating-scale" id="q8"></div>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 3 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">3</div>
-            <div class="section-title">Academic Pressure &amp; Performance Stress</div>
-        </div>
-        <p class="section-note">Helps us design stress management and resilience content.</p>
-        <div class="q-card" id="card-q9">
-            <div class="q-label"><span class="q-num">Q9.</span> What academic pressures most commonly affect your students? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q9">        <label class="checkbox-item"><input type="checkbox" name="q9" value="Fear of exams and poor grades"><span>Fear of exams and poor grades</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Parental pressure to perform"><span>Parental pressure to perform</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Competition with peers and class rankings"><span>Competition with peers and class rankings</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Fear of not getting into a good college / future career worries"><span>Fear of not getting into a good college / future career worries</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Homework overload and time management difficulties"><span>Homework overload and time management difficulties</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Difficulty understanding subject material"><span>Difficulty understanding subject material</span></label>        <label class="checkbox-item"><input type="checkbox" name="q9" value="Comparing themselves to other students"><span>Comparing themselves to other students</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q10.</span> How does academic pressure manifest behaviourally in your students?</div>
-            <div class="q-note">E.g. procrastination, aggression, crying, giving up, cheating, etc.</div>
-            <textarea id="q10" placeholder="Describe what you observe..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q11.</span> How significant is academic stress as a factor in overall wellbeing?</div>
-            <div class="q-note">1 = Not significant &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Extremely significant</div>
-            <div class="rating-wrap">
-                <div class="rating-labels"><span>Not significant</span><span>Extremely significant</span></div>
-                <div class="rating-scale" id="q11"></div>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 4 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">4</div>
-            <div class="section-title">Peer Pressure, Relationships &amp; Identity</div>
-        </div>
-        <p class="section-note">Social and identity pressures are particularly strong in the middle school years.</p>
-        <div class="q-card" id="card-q12">
-            <div class="q-label"><span class="q-num">Q12.</span> What kinds of peer pressure are most visible? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q12">        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to dress or look a certain way"><span>Pressure to dress or look a certain way</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to behave or speak in a way that fits the group"><span>Pressure to behave or speak in a way that fits the group</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure related to romantic relationships"><span>Pressure related to romantic relationships</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to use social media or follow trends"><span>Pressure to use social media or follow trends</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to bunk class, cheat, or break rules"><span>Pressure to bunk class, cheat, or break rules</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to be liked / fear of being unpopular"><span>Pressure to be liked / fear of being unpopular</span></label>        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to suppress emotions (especially in boys)"><span>Pressure to suppress emotions (especially in boys)</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q13.</span> Do you observe signs of identity confusion or a fragile sense of self?</div>
-            <div class="q-note">E.g. students who seem unsure of who they are, copy others excessively, or shift personalities.</div>
-            <textarea id="q13" placeholder="Share your observations..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q14.</span> Have romantic relationship issues affected classroom dynamics?</div>
-            <div class="radio-list" id="q14">        <label class="radio-item"><input type="radio" name="q14" value="Yes — frequently, it causes visible distress or conflict"><span>Yes — frequently, it causes visible distress or conflict</span></label>        <label class="radio-item"><input type="radio" name="q14" value="Yes — occasionally, but it resolves quickly"><span>Yes — occasionally, but it resolves quickly</span></label>        <label class="radio-item"><input type="radio" name="q14" value="Rarely — it doesn't seem to be a major issue"><span>Rarely — it doesn't seem to be a major issue</span></label>        <label class="radio-item"><input type="radio" name="q14" value="I am not aware of any relationship-related issues"><span>I am not aware of any relationship-related issues</span></label>      </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 5 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">5</div>
-            <div class="section-title">Family, Home Environment &amp; Background Factors</div>
-        </div>
-        <p class="section-note">Home life has a strong impact on student behaviour, without requiring personal details.</p>
-        <div class="q-card" id="card-q15">
-            <div class="q-label"><span class="q-num">Q15.</span> What home or family factors affect your students' wellbeing at school? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q15">        <label class="checkbox-item"><input type="checkbox" name="q15" value="High parental expectations and pressure"><span>High parental expectations and pressure</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Lack of emotional support or attention at home"><span>Lack of emotional support or attention at home</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Unstable home environments (conflict, separation, etc.)"><span>Unstable home environments (conflict, separation, etc.)</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Excessive screen time and poor sleep habits"><span>Excessive screen time and poor sleep habits</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Over-involvement of parents (helicopter parenting)"><span>Over-involvement of parents (helicopter parenting)</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Financial stress in the family affecting the student"><span>Financial stress in the family affecting the student</span></label>        <label class="checkbox-item"><input type="checkbox" name="q15" value="Cultural or family expectations about gender roles"><span>Cultural or family expectations about gender roles</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q16.</span> Describe a pattern where home situation visibly affected school behaviour.</div>
-            <div class="q-note">You do not need to share names or identifying details.</div>
-            <textarea id="q16" placeholder="Describe what you observed..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q17.</span> How much does home environment affect performance and behaviour?</div>
-            <div class="q-note">1 = Very little impact &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Extremely high impact</div>
-            <div class="rating-wrap">
-                <div class="rating-labels"><span>Very little</span><span>Extremely high</span></div>
-                <div class="rating-scale" id="q17"></div>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 6 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">6</div>
-            <div class="section-title">Teacher Support Needs &amp; Gaps</div>
-        </div>
-        <p class="section-note">Your answers here will directly shape what kind of support tools and training we offer alongside the student program.</p>
-        <div class="q-card" id="card-q18">
-            <div class="q-label"><span class="q-num">Q18.</span> Which student challenges do you feel least equipped to handle? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q18">        <label class="checkbox-item"><input type="checkbox" name="q18" value="Emotional breakdowns or crying in class"><span>Emotional breakdowns or crying in class</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Aggressive or defiant behaviour"><span>Aggressive or defiant behaviour</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students showing signs of depression or hopelessness"><span>Students showing signs of depression or hopelessness</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students disclosing personal problems or trauma"><span>Students disclosing personal problems or trauma</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Friendship conflicts and group drama"><span>Friendship conflicts and group drama</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students with very low self-esteem or self-worth"><span>Students with very low self-esteem or self-worth</span></label>        <label class="checkbox-item"><input type="checkbox" name="q18" value="Anxiety or panic responses before exams"><span>Anxiety or panic responses before exams</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q19.</span> Describe a situation where you felt helpless or unsure how to respond to a student.</div>
-            <div class="q-note">This helps us design teacher support components alongside the student program.</div>
-            <textarea id="q19" placeholder="Share what happened and how you felt..."></textarea>
-        </div>
-        <div class="q-card" id="card-q20">
-            <div class="q-label"><span class="q-num">Q20.</span> What kind of tools or training would most help you as a teacher? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q20">        <label class="checkbox-item"><input type="checkbox" name="q20" value="Simple emotional first-aid techniques to use in class"><span>Simple emotional first-aid techniques to use in class</span></label>        <label class="checkbox-item"><input type="checkbox" name="q20" value="Scripts for having difficult conversations with students"><span>Scripts for having difficult conversations with students</span></label>        <label class="checkbox-item"><input type="checkbox" name="q20" value="Ways to build a more emotionally safe classroom environment"><span>Ways to build a more emotionally safe classroom environment</span></label>        <label class="checkbox-item"><input type="checkbox" name="q20" value="Understanding warning signs of serious mental health issues"><span>Understanding warning signs of serious mental health issues</span></label>        <label class="checkbox-item"><input type="checkbox" name="q20" value="Techniques to manage my own stress as a teacher"><span>Techniques to manage my own stress as a teacher</span></label>        <label class="checkbox-item"><input type="checkbox" name="q20" value="Strategies to involve parents more constructively"><span>Strategies to involve parents more constructively</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q21.</span> How confident do you feel addressing student emotional / mental health concerns?</div>
-            <div class="q-note">1 = Not confident at all &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Very confident and equipped</div>
-            <div class="rating-wrap">
-                <div class="rating-labels"><span>Not confident</span><span>Very confident</span></div>
-                <div class="rating-scale" id="q21"></div>
-            </div>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 7 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">7</div>
-            <div class="section-title">Program Design Preferences</div>
-        </div>
-        <p class="section-note">Your preferences will help structure how sessions are delivered to students.</p>
-        <div class="q-card" id="card-q22">
-            <div class="q-label"><span class="q-num">Q22.</span> What format works best for student sessions? <span class="required-star">*</span></div>
-            <div class="q-note">Select all that apply.</div>
-            <div class="checkbox-list" id="q22">        <label class="checkbox-item"><input type="checkbox" name="q22" value="Interactive group activities and discussions"><span>Interactive group activities and discussions</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="Individual reflection exercises or journaling"><span>Individual reflection exercises or journaling</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="Short videos or storytelling-based content"><span>Short videos or storytelling-based content</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="Role play and scenario-based learning"><span>Role play and scenario-based learning</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="Mindfulness or relaxation exercises"><span>Mindfulness or relaxation exercises</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="One-on-one coaching for specific students"><span>One-on-one coaching for specific students</span></label>        <label class="checkbox-item"><input type="checkbox" name="q22" value="Classroom-level sessions with the whole class together"><span>Classroom-level sessions with the whole class together</span></label>      </div>
-            <div class="error-msg">Please select at least one option.</div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q23.</span> What frequency of sessions would be most practical?</div>
-            <div class="radio-list" id="q23">        <label class="radio-item"><input type="radio" name="q23" value="Once a week — during a fixed period"><span>Once a week — during a fixed period</span></label>        <label class="radio-item"><input type="radio" name="q23" value="Twice a month"><span>Twice a month</span></label>        <label class="radio-item"><input type="radio" name="q23" value="Intensive short programs — 1 to 2 weeks of daily sessions"><span>Intensive short programs — 1 to 2 weeks of daily sessions</span></label>        <label class="radio-item"><input type="radio" name="q23" value="Once a month — for awareness and check-ins"><span>Once a month — for awareness and check-ins</span></label>        <label class="radio-item"><input type="radio" name="q23" value="As needed — when a specific issue arises"><span>As needed — when a specific issue arises</span></label>      </div>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q24.</span> Are there specific topics urgently needed for your grade or class?</div>
-            <div class="q-note">E.g. exam stress, confidence building, anti-bullying, friendship skills, anger management.</div>
-            <textarea id="q24" placeholder="List any topics or themes you feel are most needed..."></textarea>
-        </div>
-        <div class="divider"></div>
-        <!-- ── SECTION 8 ────────────────────────────────────── -->
-        <div class="section-header">
-            <div class="section-num">8</div>
-            <div class="section-title">Open Reflection &amp; Final Thoughts</div>
-        </div>
-        <p class="section-note">Space to share anything not captured above.</p>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q25.</span> If you could change one thing about the emotional wellbeing of your students right now, what would it be?</div>
-            <textarea id="q25" placeholder="Your honest answer..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q26.</span> What do you think students most need to hear — but are not currently hearing anywhere?</div>
-            <textarea id="q26" placeholder="What message is missing for them..."></textarea>
-        </div>
-        <div class="q-card">
-            <div class="q-label"><span class="q-num">Q27.</span> Is there anything else you would like us to know as we design this program?</div>
-            <div class="q-note">Any observations, concerns, or hopes you would like to share.</div>
-            <textarea id="q27" placeholder="Any final thoughts..." style="min-height:120px;"></textarea>
-        </div>
-        <!-- SUBMIT -->
-        <div class="submit-section">
-            <button type="submit" class="submit-btn" id="submitBtn">        <span id="btnText">Submit My Response</span>        <span class="spinner" id="btnSpinner"></span>      </button>
-            <p class="submit-note">Your response will be sent directly to Sahibaa at The Lighthouse — no email client required.</p>
-        </div>
-    </form>
-    <!-- SUCCESS -->
-    <div class="success-screen" id="successScreen">
-        <div class="success-icon">✓</div>
-        <h2>Thank You!</h2>
-        <p>Your response has been submitted successfully. Sahibaa will review your feedback and use it to design meaningful sessions for your students.<br><br>We deeply appreciate your time and thoughtfulness.</p>
+
+  <div class="intro-card">
+    <strong>Dear Teacher,</strong><br><br>
+    Thank you for taking the time to fill out this questionnaire. Your insights are invaluable in helping us design meaningful, targeted mental health and wellbeing sessions for your students.<br><br>
+    This survey covers 8 areas: classroom observations, emotional and social challenges, academic pressure, peer dynamics, family factors, teacher support needs, program preferences, and open reflections. <em>Your responses will be sent directly to Sahibaa and kept strictly confidential.</em>
+  </div>
+
+  <form id="mainForm" novalidate>
+
+    <!-- ── TEACHER INFO ─────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">i</div>
+      <div class="section-title">Teacher Information</div>
     </div>
+
+    <div class="info-grid">
+      <div class="info-field">
+        <label>Full Name <span class="required-star">*</span></label>
+        <input type="text" id="teacherName" placeholder="Your name" required>
+      </div>
+      <div class="info-field">
+        <label>Grade &amp; Subject Taught <span class="required-star">*</span></label>
+        <input type="text" id="gradeSubject" placeholder="e.g. Grade 7 — English" required>
+      </div>
+      <div class="info-field">
+        <label>Years of Experience</label>
+        <input type="text" id="experience" placeholder="e.g. 5 years">
+      </div>
+      <div class="info-field">
+        <label>Date</label>
+        <input type="text" id="dateField" placeholder="DD / MM / YYYY">
+      </div>
+      <!-- NEW EMAIL FIELD -->
+      <div class="info-field full-width email-field-wrap">
+        <label>Your Email Address <span class="required-star">*</span></label>
+        <input type="email" id="teacherEmail" placeholder="your.email@school.com" required>
+        <p class="email-hint">Used only to confirm receipt — your response goes directly to Sahibaa.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 1 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">1</div>
+      <div class="section-title">Classroom Observations &amp; Student Behaviour</div>
+    </div>
+    <p class="section-note">Helps us understand the most visible patterns you observe day-to-day in your classroom.</p>
+
+    <div class="q-card" id="card-q1">
+      <div class="q-label"><span class="q-num">Q1.</span> Which behaviours do you observe most frequently? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q1">
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Withdrawal / social isolation"><span>Withdrawal / social isolation</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Anxiety or nervousness (e.g. before exams, presentations)"><span>Anxiety or nervousness (e.g. before exams, presentations)</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Aggression or frequent conflicts with peers"><span>Aggression or frequent conflicts with peers</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Difficulty concentrating or staying focused"><span>Difficulty concentrating or staying focused</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Disruptive or attention-seeking behaviour"><span>Disruptive or attention-seeking behaviour</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Excessive use of phones or digital distraction"><span>Excessive use of phones or digital distraction</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Passive non-participation (present but disengaged)"><span>Passive non-participation (present but disengaged)</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Crying or visible emotional distress"><span>Crying or visible emotional distress</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q1" value="Over-dependence on teacher approval"><span>Over-dependence on teacher approval</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q2.</span> Describe a specific situation or pattern of behaviour that concerned you recently.</div>
+      <div class="q-note">You don't need to share names. Focus on the type of behaviour and its impact.</div>
+      <textarea id="q2" placeholder="Share your observations here..."></textarea>
+    </div>
+
+    <div class="q-card" id="card-q3">
+      <div class="q-label"><span class="q-num">Q3.</span> Which group of students tends to struggle the most? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q3">
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Academically high-achieving but emotionally stressed"><span>Academically high-achieving but emotionally stressed</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Low-performing students who have withdrawn"><span>Low-performing students who have withdrawn</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Socially isolated students with few friendships"><span>Socially isolated students with few friendships</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students with difficult home situations"><span>Students with difficult home situations</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students who are new to the school or class"><span>Students who are new to the school or class</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="Students who are overly dependent on peer approval"><span>Students who are overly dependent on peer approval</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q3" value="No specific group — it is spread across the class"><span>No specific group — it is spread across the class</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q4.</span> How emotionally settled does your class feel on a typical school day?</div>
+      <div class="q-note">1 = Very unsettled / distressed &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Calm and focused</div>
+      <div class="rating-wrap">
+        <div class="rating-labels"><span>Very unsettled</span><span>Very calm</span></div>
+        <div class="rating-scale" id="q4"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 2 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">2</div>
+      <div class="section-title">Emotional &amp; Social Challenges</div>
+    </div>
+    <p class="section-note">Explores the emotional and social difficulties that most affect your students' wellbeing and performance.</p>
+
+    <div class="q-card" id="card-q5">
+      <div class="q-label"><span class="q-num">Q5.</span> Which emotional challenges do you observe most frequently? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q5">
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Low self-esteem or poor self-image"><span>Low self-esteem or poor self-image</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Lack of confidence in speaking up or participating"><span>Lack of confidence in speaking up or participating</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Fear of failure or making mistakes"><span>Fear of failure or making mistakes</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Difficulty managing anger or frustration"><span>Difficulty managing anger or frustration</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Sadness, mood swings, or signs of depression"><span>Sadness, mood swings, or signs of depression</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Persistent worry or anxiety"><span>Persistent worry or anxiety</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Feeling misunderstood or unseen"><span>Feeling misunderstood or unseen</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q5" value="Inability to ask for help"><span>Inability to ask for help</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card" id="card-q6">
+      <div class="q-label"><span class="q-num">Q6.</span> Which social challenges are most common in your class? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q6">
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Exclusion or bullying (physical or verbal)"><span>Exclusion or bullying (physical or verbal)</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Cyberbullying or online conflicts spilling into school"><span>Cyberbullying or online conflicts spilling into school</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Friendship breakdowns or social drama"><span>Friendship breakdowns or social drama</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Unhealthy competition between students"><span>Unhealthy competition between students</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Gender-based conflicts or dynamics"><span>Gender-based conflicts or dynamics</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Students who are unable to work in groups"><span>Students who are unable to work in groups</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q6" value="Cliques that isolate other students"><span>Cliques that isolate other students</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q7.</span> What is the single biggest emotional or social challenge your students face?</div>
+      <div class="q-note">Please describe in your own words.</div>
+      <textarea id="q7" placeholder="In your experience..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q8.</span> How often do emotional or social issues disrupt learning?</div>
+      <div class="q-note">1 = Rarely &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Almost every class</div>
+      <div class="rating-wrap">
+        <div class="rating-labels"><span>Rarely</span><span>Almost every class</span></div>
+        <div class="rating-scale" id="q8"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 3 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">3</div>
+      <div class="section-title">Academic Pressure &amp; Performance Stress</div>
+    </div>
+    <p class="section-note">Helps us design stress management and resilience content.</p>
+
+    <div class="q-card" id="card-q9">
+      <div class="q-label"><span class="q-num">Q9.</span> What academic pressures most commonly affect your students? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q9">
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Fear of exams and poor grades"><span>Fear of exams and poor grades</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Parental pressure to perform"><span>Parental pressure to perform</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Competition with peers and class rankings"><span>Competition with peers and class rankings</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Fear of not getting into a good college / future career worries"><span>Fear of not getting into a good college / future career worries</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Homework overload and time management difficulties"><span>Homework overload and time management difficulties</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Difficulty understanding subject material"><span>Difficulty understanding subject material</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q9" value="Comparing themselves to other students"><span>Comparing themselves to other students</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q10.</span> How does academic pressure manifest behaviourally in your students?</div>
+      <div class="q-note">E.g. procrastination, aggression, crying, giving up, cheating, etc.</div>
+      <textarea id="q10" placeholder="Describe what you observe..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q11.</span> How significant is academic stress as a factor in overall wellbeing?</div>
+      <div class="q-note">1 = Not significant &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Extremely significant</div>
+      <div class="rating-wrap">
+        <div class="rating-labels"><span>Not significant</span><span>Extremely significant</span></div>
+        <div class="rating-scale" id="q11"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 4 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">4</div>
+      <div class="section-title">Peer Pressure, Relationships &amp; Identity</div>
+    </div>
+    <p class="section-note">Social and identity pressures are particularly strong in the middle school years.</p>
+
+    <div class="q-card" id="card-q12">
+      <div class="q-label"><span class="q-num">Q12.</span> What kinds of peer pressure are most visible? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q12">
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to dress or look a certain way"><span>Pressure to dress or look a certain way</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to behave or speak in a way that fits the group"><span>Pressure to behave or speak in a way that fits the group</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure related to romantic relationships"><span>Pressure related to romantic relationships</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to use social media or follow trends"><span>Pressure to use social media or follow trends</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to bunk class, cheat, or break rules"><span>Pressure to bunk class, cheat, or break rules</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to be liked / fear of being unpopular"><span>Pressure to be liked / fear of being unpopular</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q12" value="Pressure to suppress emotions (especially in boys)"><span>Pressure to suppress emotions (especially in boys)</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q13.</span> Do you observe signs of identity confusion or a fragile sense of self?</div>
+      <div class="q-note">E.g. students who seem unsure of who they are, copy others excessively, or shift personalities.</div>
+      <textarea id="q13" placeholder="Share your observations..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q14.</span> Have romantic relationship issues affected classroom dynamics?</div>
+      <div class="radio-list" id="q14">
+        <label class="radio-item"><input type="radio" name="q14" value="Yes — frequently, it causes visible distress or conflict"><span>Yes — frequently, it causes visible distress or conflict</span></label>
+        <label class="radio-item"><input type="radio" name="q14" value="Yes — occasionally, but it resolves quickly"><span>Yes — occasionally, but it resolves quickly</span></label>
+        <label class="radio-item"><input type="radio" name="q14" value="Rarely — it doesn't seem to be a major issue"><span>Rarely — it doesn't seem to be a major issue</span></label>
+        <label class="radio-item"><input type="radio" name="q14" value="I am not aware of any relationship-related issues"><span>I am not aware of any relationship-related issues</span></label>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 5 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">5</div>
+      <div class="section-title">Family, Home Environment &amp; Background Factors</div>
+    </div>
+    <p class="section-note">Home life has a strong impact on student behaviour, without requiring personal details.</p>
+
+    <div class="q-card" id="card-q15">
+      <div class="q-label"><span class="q-num">Q15.</span> What home or family factors affect your students' wellbeing at school? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q15">
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="High parental expectations and pressure"><span>High parental expectations and pressure</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Lack of emotional support or attention at home"><span>Lack of emotional support or attention at home</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Unstable home environments (conflict, separation, etc.)"><span>Unstable home environments (conflict, separation, etc.)</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Excessive screen time and poor sleep habits"><span>Excessive screen time and poor sleep habits</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Over-involvement of parents (helicopter parenting)"><span>Over-involvement of parents (helicopter parenting)</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Financial stress in the family affecting the student"><span>Financial stress in the family affecting the student</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q15" value="Cultural or family expectations about gender roles"><span>Cultural or family expectations about gender roles</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q16.</span> Describe a pattern where home situation visibly affected school behaviour.</div>
+      <div class="q-note">You do not need to share names or identifying details.</div>
+      <textarea id="q16" placeholder="Describe what you observed..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q17.</span> How much does home environment affect performance and behaviour?</div>
+      <div class="q-note">1 = Very little impact &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Extremely high impact</div>
+      <div class="rating-wrap">
+        <div class="rating-labels"><span>Very little</span><span>Extremely high</span></div>
+        <div class="rating-scale" id="q17"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 6 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">6</div>
+      <div class="section-title">Teacher Support Needs &amp; Gaps</div>
+    </div>
+    <p class="section-note">Your answers here will directly shape what kind of support tools and training we offer alongside the student program.</p>
+
+    <div class="q-card" id="card-q18">
+      <div class="q-label"><span class="q-num">Q18.</span> Which student challenges do you feel least equipped to handle? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q18">
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Emotional breakdowns or crying in class"><span>Emotional breakdowns or crying in class</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Aggressive or defiant behaviour"><span>Aggressive or defiant behaviour</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students showing signs of depression or hopelessness"><span>Students showing signs of depression or hopelessness</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students disclosing personal problems or trauma"><span>Students disclosing personal problems or trauma</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Friendship conflicts and group drama"><span>Friendship conflicts and group drama</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Students with very low self-esteem or self-worth"><span>Students with very low self-esteem or self-worth</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q18" value="Anxiety or panic responses before exams"><span>Anxiety or panic responses before exams</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q19.</span> Describe a situation where you felt helpless or unsure how to respond to a student.</div>
+      <div class="q-note">This helps us design teacher support components alongside the student program.</div>
+      <textarea id="q19" placeholder="Share what happened and how you felt..."></textarea>
+    </div>
+
+    <div class="q-card" id="card-q20">
+      <div class="q-label"><span class="q-num">Q20.</span> What kind of tools or training would most help you as a teacher? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q20">
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Simple emotional first-aid techniques to use in class"><span>Simple emotional first-aid techniques to use in class</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Scripts for having difficult conversations with students"><span>Scripts for having difficult conversations with students</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Ways to build a more emotionally safe classroom environment"><span>Ways to build a more emotionally safe classroom environment</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Understanding warning signs of serious mental health issues"><span>Understanding warning signs of serious mental health issues</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Techniques to manage my own stress as a teacher"><span>Techniques to manage my own stress as a teacher</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q20" value="Strategies to involve parents more constructively"><span>Strategies to involve parents more constructively</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q21.</span> How confident do you feel addressing student emotional / mental health concerns?</div>
+      <div class="q-note">1 = Not confident at all &nbsp;&nbsp;|&nbsp;&nbsp; 10 = Very confident and equipped</div>
+      <div class="rating-wrap">
+        <div class="rating-labels"><span>Not confident</span><span>Very confident</span></div>
+        <div class="rating-scale" id="q21"></div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 7 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">7</div>
+      <div class="section-title">Program Design Preferences</div>
+    </div>
+    <p class="section-note">Your preferences will help structure how sessions are delivered to students.</p>
+
+    <div class="q-card" id="card-q22">
+      <div class="q-label"><span class="q-num">Q22.</span> What format works best for student sessions? <span class="required-star">*</span></div>
+      <div class="q-note">Select all that apply.</div>
+      <div class="checkbox-list" id="q22">
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Interactive group activities and discussions"><span>Interactive group activities and discussions</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Individual reflection exercises or journaling"><span>Individual reflection exercises or journaling</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Short videos or storytelling-based content"><span>Short videos or storytelling-based content</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Role play and scenario-based learning"><span>Role play and scenario-based learning</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Mindfulness or relaxation exercises"><span>Mindfulness or relaxation exercises</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="One-on-one coaching for specific students"><span>One-on-one coaching for specific students</span></label>
+        <label class="checkbox-item"><input type="checkbox" name="q22" value="Classroom-level sessions with the whole class together"><span>Classroom-level sessions with the whole class together</span></label>
+      </div>
+      <div class="error-msg">Please select at least one option.</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q23.</span> What frequency of sessions would be most practical?</div>
+      <div class="radio-list" id="q23">
+        <label class="radio-item"><input type="radio" name="q23" value="Once a week — during a fixed period"><span>Once a week — during a fixed period</span></label>
+        <label class="radio-item"><input type="radio" name="q23" value="Twice a month"><span>Twice a month</span></label>
+        <label class="radio-item"><input type="radio" name="q23" value="Intensive short programs — 1 to 2 weeks of daily sessions"><span>Intensive short programs — 1 to 2 weeks of daily sessions</span></label>
+        <label class="radio-item"><input type="radio" name="q23" value="Once a month — for awareness and check-ins"><span>Once a month — for awareness and check-ins</span></label>
+        <label class="radio-item"><input type="radio" name="q23" value="As needed — when a specific issue arises"><span>As needed — when a specific issue arises</span></label>
+      </div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q24.</span> Are there specific topics urgently needed for your grade or class?</div>
+      <div class="q-note">E.g. exam stress, confidence building, anti-bullying, friendship skills, anger management.</div>
+      <textarea id="q24" placeholder="List any topics or themes you feel are most needed..."></textarea>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- ── SECTION 8 ────────────────────────────────────── -->
+    <div class="section-header">
+      <div class="section-num">8</div>
+      <div class="section-title">Open Reflection &amp; Final Thoughts</div>
+    </div>
+    <p class="section-note">Space to share anything not captured above.</p>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q25.</span> If you could change one thing about the emotional wellbeing of your students right now, what would it be?</div>
+      <textarea id="q25" placeholder="Your honest answer..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q26.</span> What do you think students most need to hear — but are not currently hearing anywhere?</div>
+      <textarea id="q26" placeholder="What message is missing for them..."></textarea>
+    </div>
+
+    <div class="q-card">
+      <div class="q-label"><span class="q-num">Q27.</span> Is there anything else you would like us to know as we design this program?</div>
+      <div class="q-note">Any observations, concerns, or hopes you would like to share.</div>
+      <textarea id="q27" placeholder="Any final thoughts..." style="min-height:120px;"></textarea>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-section">
+      <button type="submit" class="submit-btn" id="submitBtn">
+        <span id="btnText">Submit My Response</span>
+        <span class="spinner" id="btnSpinner"></span>
+      </button>
+      <p class="submit-note">Your response will be sent directly to Sahibaa at The Lighthouse — no email client required.</p>
+    </div>
+
+  </form>
+
+  <!-- SUCCESS -->
+  <div class="success-screen" id="successScreen">
+    <div class="success-icon">✓</div>
+    <h2>Thank You!</h2>
+    <p>Your response has been submitted successfully. Sahibaa will review your feedback and use it to design meaningful sessions for your students.<br><br>We deeply appreciate your time and thoughtfulness.</p>
+  </div>
+
 </div>
+
 <!-- Toast notification -->
-<div class="toast" id="toast">  <span class="toast-icon" id="toastIcon"></span>  <span id="toastMsg"></span></div>
-<script>  // ── Rating scales ─────────────────────────────────────────────────────────  ['q4','q8','q11','q17','q21'].forEach(id => {    const wrap = document.getElementById(id);    for (let i = 1; i <= 10; i++) {      const btn = document.createElement('button');      btn.type = 'button'; btn.className = 'rating-btn';      btn.textContent = i; btn.dataset.val = i;      btn.onclick = function () {        wrap.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));        this.classList.add('selected'); updateProgress();      };      wrap.appendChild(btn);    }  });
-         // ── Checkbox interactivity ────────────────────────────────────────────────  document.querySelectorAll('.checkbox-item').forEach(item => {    item.querySelector('input').addEventListener('change', function () {      item.classList.toggle('checked', this.checked); updateProgress();    });  });
-         // ── Radio interactivity ───────────────────────────────────────────────────  document.querySelectorAll('.radio-item').forEach(item => {    item.querySelector('input').addEventListener('change', function () {      document.querySelectorAll(`input[name="${this.name}"]`).forEach(r =>        r.closest('.radio-item').classList.remove('checked'));      item.classList.add('checked'); updateProgress();    });  });
-         document.querySelectorAll('textarea, input[type="text"], input[type="email"]')    .forEach(el => el.addEventListener('input', updateProgress));
-         // ── Progress ──────────────────────────────────────────────────────────────  function updateProgress() {    let answered = 0;    ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {      if (document.querySelectorAll(`input[name="${id}"]:checked`).length > 0) answered++;    });    ['q14','q23'].forEach(n => { if (document.querySelector(`input[name="${n}"]:checked`)) answered++; });    ['q4','q8','q11','q17','q21'].forEach(id => {      if (document.querySelector(`#${id} .rating-btn.selected`)) answered++;    });    ['q2','q7','q10','q13','q16','q19','q24','q25','q26','q27'].forEach(id => {      const el = document.getElementById(id); if (el && el.value.trim()) answered++;    });    if (document.getElementById('teacherName').value.trim()) answered++;
-           const pct = Math.round((answered / 27) * 100);    const s = answered < 4 ? '1' : answered < 7 ? '2' : answered < 10 ? '3' :              answered < 13 ? '4' : answered < 16 ? '5' : answered < 19 ? '6' :              answered < 23 ? '7' : '8';    document.getElementById('progressFill').style.width = pct + '%';    document.getElementById('progressPct').textContent = pct + '%';    document.getElementById('progressLabel').textContent = `Section ${s} of 8`;  }
-         // ── Collect data ──────────────────────────────────────────────────────────  function collectData() {    const d = {};    d['Teacher Name']    = document.getElementById('teacherName').value.trim();    d['Grade & Subject'] = document.getElementById('gradeSubject').value.trim();    d['Experience']      = document.getElementById('experience').value.trim();    d['Date']            = document.getElementById('dateField').value.trim();    d['Teacher Email']   = document.getElementById('teacherEmail').value.trim();
-           ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {      d[`Q${id.slice(1)} — ${qLabel(id)}`] =        [...document.querySelectorAll(`input[name="${id}"]:checked`)].map(c => c.value).join(' | ') || '(not answered)';    });    ['q14','q23'].forEach(n => {      const el = document.querySelector(`input[name="${n}"]:checked`);      d[`Q${n.slice(1)} — ${qLabel(n)}`] = el ? el.value : '(not answered)';    });    ['q4','q8','q11','q17','q21'].forEach(id => {      const sel = document.querySelector(`#${id} .rating-btn.selected`);      d[`Q${id.slice(1)} — ${qLabel(id)} (Rating)`] = sel ? sel.dataset.val + ' / 10' : '(not rated)';    });    ['q2','q7','q10','q13','q16','q19','q24','q25','q26','q27'].forEach(id => {      const el = document.getElementById(id);      d[`Q${id.slice(1)} — ${qLabel(id)}`] = el ? (el.value.trim() || '(no response)') : '(no response)';    });    return d;  }
-         const LABELS = {    q1:'Behaviours observed most frequently', q2:'Specific situation / pattern that concerned you',    q3:'Student group that struggles most',   q4:'How emotionally settled is your class',    q5:'Emotional challenges observed most',  q6:'Social challenges most common',    q7:'Single biggest emotional/social challenge', q8:'How often issues disrupt learning',    q9:'Academic pressures affecting students', q10:'How academic pressure manifests behaviourally',    q11:'Significance of academic stress',    q12:'Types of peer pressure visible',    q13:'Signs of identity confusion',        q14:'Romantic relationship issues in class',    q15:'Home/family factors affecting wellbeing', q16:'Home situation affecting school behaviour',    q17:'Impact of home environment',         q18:'Challenges teacher feels least equipped for',    q19:'Situation where teacher felt helpless', q20:'Tools/training most needed',    q21:'Confidence addressing student mental health', q22:'Best format for student sessions',    q23:'Preferred session frequency',        q24:'Urgent topics needed for your class',    q25:'One thing to change about student wellbeing', q26:'What students most need to hear',    q27:'Anything else to share'  };  function qLabel(id) { return LABELS[id] || id; }
-         // ── Toast helper ──────────────────────────────────────────────────────────  function showToast(msg, type) {    const t = document.getElementById('toast');    document.getElementById('toastMsg').textContent  = msg;    document.getElementById('toastIcon').textContent = type === 'success' ? '✓' : '✕';    t.className = `toast ${type === 'success' ? 'success' : 'error-toast'}`;    t.classList.add('show');    setTimeout(() => t.classList.remove('show'), 4500);  }
-         // ── Submit ────────────────────────────────────────────────────────────────  document.getElementById('mainForm').addEventListener('submit', async function (e) {    e.preventDefault();
-           // Validate required checkboxes    let valid = true;    ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {      const card    = document.getElementById('card-' + id);      const checked = document.querySelectorAll(`input[name="${id}"]:checked`).length > 0;      if (card) card.classList.toggle('error', !checked);      if (!checked) valid = false;    });
-           // Validate name    const nameEl = document.getElementById('teacherName');    if (!nameEl.value.trim()) { nameEl.style.borderColor = 'var(--error)'; valid = false; }    else nameEl.style.borderColor = '';
-           // Validate email    const emailEl  = document.getElementById('teacherEmail');    const emailOk  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());    if (!emailOk) { emailEl.style.borderColor = 'var(--error)'; valid = false; }    else emailEl.style.borderColor = '';
-           if (!valid) {      const first = document.querySelector('.q-card.error') ||                    document.querySelector('input[style*="error"]');      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });      return;    }
-           // ── Loading state ──    const btn     = document.getElementById('submitBtn');    const btnText = document.getElementById('btnText');    const spinner = document.getElementById('btnSpinner');    btn.disabled          = true;    btnText.textContent   = 'Sending…';    spinner.style.display = 'inline-block';
-           const data = collectData();
-           // ── POST to Formsubmit AJAX endpoint (no email client) ──    const payload = {      _subject:  `Teacher Needs Assessment — ${data['Teacher Name']} (${data['Grade & Subject']})`,      _replyto:  data['Teacher Email'],      _template: 'table',     // renders as a clean HTML table in the inbox      _captcha:  'false',     // disable reCAPTCHA for seamless UX      ...data    };
-           try {      const res  = await fetch('https://formsubmit.co/ajax/saurabhpuri19@gmail.com', {        method:  'POST',        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },        body:    JSON.stringify(payload)      });      const json = await res.json();
-             if (res.ok && json.success === 'true') {        document.getElementById('mainForm').style.display        = 'none';        document.getElementById('successScreen').style.display   = 'block';        window.scrollTo({ top: 0, behavior: 'smooth' });      } else {        throw new Error(json.message || 'Submission failed');      }    } catch (err) {      showToast('Something went wrong — please try again.', 'error');      btn.disabled          = false;      btnText.textContent   = 'Submit My Response';      spinner.style.display = 'none';    }  });
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon"></span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+  // ── Rating scales ─────────────────────────────────────────────────────────
+  ['q4','q8','q11','q17','q21'].forEach(id => {
+    const wrap = document.getElementById(id);
+    for (let i = 1; i <= 10; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'rating-btn';
+      btn.textContent = i; btn.dataset.val = i;
+      btn.onclick = function () {
+        wrap.querySelectorAll('.rating-btn').forEach(b => b.classList.remove('selected'));
+        this.classList.add('selected'); updateProgress();
+      };
+      wrap.appendChild(btn);
+    }
+  });
+
+  // ── Checkbox interactivity ────────────────────────────────────────────────
+  document.querySelectorAll('.checkbox-item').forEach(item => {
+    item.querySelector('input').addEventListener('change', function () {
+      item.classList.toggle('checked', this.checked); updateProgress();
+    });
+  });
+
+  // ── Radio interactivity ───────────────────────────────────────────────────
+  document.querySelectorAll('.radio-item').forEach(item => {
+    item.querySelector('input').addEventListener('change', function () {
+      document.querySelectorAll(`input[name="${this.name}"]`).forEach(r =>
+        r.closest('.radio-item').classList.remove('checked'));
+      item.classList.add('checked'); updateProgress();
+    });
+  });
+
+  document.querySelectorAll('textarea, input[type="text"], input[type="email"]')
+    .forEach(el => el.addEventListener('input', updateProgress));
+
+  // ── Progress ──────────────────────────────────────────────────────────────
+  function updateProgress() {
+    let answered = 0;
+    ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {
+      if (document.querySelectorAll(`input[name="${id}"]:checked`).length > 0) answered++;
+    });
+    ['q14','q23'].forEach(n => { if (document.querySelector(`input[name="${n}"]:checked`)) answered++; });
+    ['q4','q8','q11','q17','q21'].forEach(id => {
+      if (document.querySelector(`#${id} .rating-btn.selected`)) answered++;
+    });
+    ['q2','q7','q10','q13','q16','q19','q24','q25','q26','q27'].forEach(id => {
+      const el = document.getElementById(id); if (el && el.value.trim()) answered++;
+    });
+    if (document.getElementById('teacherName').value.trim()) answered++;
+
+    const pct = Math.round((answered / 27) * 100);
+    const s = answered < 4 ? '1' : answered < 7 ? '2' : answered < 10 ? '3' :
+              answered < 13 ? '4' : answered < 16 ? '5' : answered < 19 ? '6' :
+              answered < 23 ? '7' : '8';
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressPct').textContent = pct + '%';
+    document.getElementById('progressLabel').textContent = `Section ${s} of 8`;
+  }
+
+  // ── Collect data ──────────────────────────────────────────────────────────
+  function collectData() {
+    const d = {};
+    d['Teacher Name']    = document.getElementById('teacherName').value.trim();
+    d['Grade & Subject'] = document.getElementById('gradeSubject').value.trim();
+    d['Experience']      = document.getElementById('experience').value.trim();
+    d['Date']            = document.getElementById('dateField').value.trim();
+    d['Teacher Email']   = document.getElementById('teacherEmail').value.trim();
+
+    ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {
+      d[`Q${id.slice(1)} — ${qLabel(id)}`] =
+        [...document.querySelectorAll(`input[name="${id}"]:checked`)].map(c => c.value).join(' | ') || '(not answered)';
+    });
+    ['q14','q23'].forEach(n => {
+      const el = document.querySelector(`input[name="${n}"]:checked`);
+      d[`Q${n.slice(1)} — ${qLabel(n)}`] = el ? el.value : '(not answered)';
+    });
+    ['q4','q8','q11','q17','q21'].forEach(id => {
+      const sel = document.querySelector(`#${id} .rating-btn.selected`);
+      d[`Q${id.slice(1)} — ${qLabel(id)} (Rating)`] = sel ? sel.dataset.val + ' / 10' : '(not rated)';
+    });
+    ['q2','q7','q10','q13','q16','q19','q24','q25','q26','q27'].forEach(id => {
+      const el = document.getElementById(id);
+      d[`Q${id.slice(1)} — ${qLabel(id)}`] = el ? (el.value.trim() || '(no response)') : '(no response)';
+    });
+    return d;
+  }
+
+  const LABELS = {
+    q1:'Behaviours observed most frequently', q2:'Specific situation / pattern that concerned you',
+    q3:'Student group that struggles most',   q4:'How emotionally settled is your class',
+    q5:'Emotional challenges observed most',  q6:'Social challenges most common',
+    q7:'Single biggest emotional/social challenge', q8:'How often issues disrupt learning',
+    q9:'Academic pressures affecting students', q10:'How academic pressure manifests behaviourally',
+    q11:'Significance of academic stress',    q12:'Types of peer pressure visible',
+    q13:'Signs of identity confusion',        q14:'Romantic relationship issues in class',
+    q15:'Home/family factors affecting wellbeing', q16:'Home situation affecting school behaviour',
+    q17:'Impact of home environment',         q18:'Challenges teacher feels least equipped for',
+    q19:'Situation where teacher felt helpless', q20:'Tools/training most needed',
+    q21:'Confidence addressing student mental health', q22:'Best format for student sessions',
+    q23:'Preferred session frequency',        q24:'Urgent topics needed for your class',
+    q25:'One thing to change about student wellbeing', q26:'What students most need to hear',
+    q27:'Anything else to share'
+  };
+  function qLabel(id) { return LABELS[id] || id; }
+
+  // ── Toast helper ──────────────────────────────────────────────────────────
+  function showToast(msg, type) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent  = msg;
+    document.getElementById('toastIcon').textContent = type === 'success' ? '✓' : '✕';
+    t.className = `toast ${type === 'success' ? 'success' : 'error-toast'}`;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4500);
+  }
+
+  // ── Submit ────────────────────────────────────────────────────────────────
+  document.getElementById('mainForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    // Validate required checkboxes
+    let valid = true;
+    ['q1','q3','q5','q6','q9','q12','q15','q18','q20','q22'].forEach(id => {
+      const card    = document.getElementById('card-' + id);
+      const checked = document.querySelectorAll(`input[name="${id}"]:checked`).length > 0;
+      if (card) card.classList.toggle('error', !checked);
+      if (!checked) valid = false;
+    });
+
+    // Validate name
+    const nameEl = document.getElementById('teacherName');
+    if (!nameEl.value.trim()) { nameEl.style.borderColor = 'var(--error)'; valid = false; }
+    else nameEl.style.borderColor = '';
+
+    // Validate email
+    const emailEl  = document.getElementById('teacherEmail');
+    const emailOk  = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim());
+    if (!emailOk) { emailEl.style.borderColor = 'var(--error)'; valid = false; }
+    else emailEl.style.borderColor = '';
+
+    if (!valid) {
+      const first = document.querySelector('.q-card.error') ||
+                    document.querySelector('input[style*="error"]');
+      if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    // ── Loading state ──
+    const btn     = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const spinner = document.getElementById('btnSpinner');
+    btn.disabled          = true;
+    btnText.textContent   = 'Sending…';
+    spinner.style.display = 'inline-block';
+
+    const data = collectData();
+
+    // ── POST to Formsubmit AJAX endpoint (no email client) ──
+    const payload = {
+      _subject:  `Teacher Needs Assessment — ${data['Teacher Name']} (${data['Grade & Subject']})`,
+      _replyto:  data['Teacher Email'],
+      _template: 'table',     // renders as a clean HTML table in the inbox
+      _captcha:  'false',     // disable reCAPTCHA for seamless UX
+      ...data
+    };
+
+    try {
+      const res  = await fetch('https://formsubmit.co/ajax/saurabhpuri19@gmail.com', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body:    JSON.stringify(payload)
+      });
+      const json = await res.json();
+
+      if (res.ok && json.success === 'true') {
+        document.getElementById('mainForm').style.display        = 'none';
+        document.getElementById('successScreen').style.display   = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        throw new Error(json.message || 'Submission failed');
+      }
+    } catch (err) {
+      showToast('Something went wrong — please try again.', 'error');
+      btn.disabled          = false;
+      btnText.textContent   = 'Submit My Response';
+      spinner.style.display = 'none';
+    }
+  });
 </script>
+
 </body>
 </html>
